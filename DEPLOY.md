@@ -40,17 +40,17 @@ and Vercel will build it as a full Next.js app instead.
 
 # Hostinger (alternative)
 
-`marketneurons.tech` already runs a different app (the Agri-Intelligence Platform)
+`marketneurons.com` already runs a different app (the Agri-Intelligence Platform)
 on its own Next.js server, so the tasks app lives on its **own subdomain** and does
 not touch that site.
 
 ## 1. Create the subdomain
 
-hPanel → **Domains → Subdomains** → create `tasks` for `marketneurons.tech`.
+hPanel → **Domains → Subdomains** → create `tasks` for `marketneurons.com`.
 
 Hostinger creates a document root for it, usually one of:
 
-- `/domains/tasks.marketneurons.tech/public_html/`
+- `/domains/tasks.marketneurons.com/public_html/`
 - `/public_html/tasks/`
 
 Note which one the File Manager shows — you need it in step 3 and for the
@@ -87,9 +87,9 @@ Action (see below).
 ## 4. Authorize the subdomain in Firebase
 
 Firebase Console → **Authentication → Settings → Authorized domains** → Add
-`tasks.marketneurons.tech`.
+`tasks.marketneurons.com`.
 
-Sign-in is rejected from any domain not on that list. `marketneurons.tech` being
+Sign-in is rejected from any domain not on that list. `marketneurons.com` being
 listed does **not** cover the subdomain — it must be added separately.
 
 ## GitHub Actions

@@ -10,7 +10,7 @@ on:
         required: true
         # Hostinger puts a subdomain's files here. If your hPanel File Manager
         # shows the subdomain under public_html instead, use /public_html/tasks/.
-        default: '/domains/tasks.marketneurons.tech/public_html/'
+        default: '/domains/tasks.marketneurons.com/public_html/'
 
 jobs:
   deploy:
