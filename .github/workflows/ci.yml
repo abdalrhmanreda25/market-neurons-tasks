@@ -73,8 +73,7 @@ jobs:
           {
             echo "### Build verified :white_check_mark:"
             echo ""
-            echo "Download the **site** artifact below, unzip it, and upload its"
-            echo "contents into \`public_html\` on Hostinger."
+            echo "The export is attached below as the **site** artifact. Vercel does the deploying."
             echo ""
             echo "| Page | |"
             echo "|---|---|"
