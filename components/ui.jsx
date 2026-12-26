@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { priorityMeta, statusMeta } from '@/lib/constants'
 
-const AVATAR_COLORS = ['#f4511e', '#f5a623', '#14ae5c', '#5b8def', '#7c5cff', '#e5322d', '#d97706', '#0ea5a4']
+// Dark enough for white initials.
+const AVATAR_COLORS = ['#1a5499', '#0d7a5f', '#b45309', '#5b2d8e', '#c0392b', '#0e7490', '#4f6b87', '#86681c']
 
 export function initials(name = '') {
   const parts = String(name).trim().split(/[\s@._-]+/).filter(Boolean)
@@ -37,10 +38,22 @@ export function Avatar({ name, seed, src, size = '' }) {
   )
 }
 
+/** The main site's logo. Decorative: the name is always written beside it. */
+export function BrandMark({ height = 26 }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="brand-logo" src="/logo.png" alt="" width={Math.round(height * 1.15)} height={height} />
+  )
+}
+
+export function BrandName() {
+  return <div className="brand-name">Market <span>Neurons</span></div>
+}
+
 export function StatusBadge({ status }) {
   const meta = statusMeta(status)
   return (
-    <span className="badge" style={{ background: `${meta.color}1f`, color: meta.color }}>
+    <span className="badge badge-tint" style={{ '--tint': meta.color }}>
       <span className="dot" style={{ background: meta.color }} />
       {meta.label}
     </span>
@@ -50,7 +63,7 @@ export function StatusBadge({ status }) {
 export function PriorityBadge({ priority }) {
   const meta = priorityMeta(priority)
   return (
-    <span className="badge" style={{ background: `${meta.color}1f`, color: meta.color }}>
+    <span className="badge badge-tint" style={{ '--tint': meta.color }}>
       {meta.label}
     </span>
   )

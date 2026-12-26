@@ -4,23 +4,43 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from './AuthProvider'
 import { useWorkspace } from './WorkspaceProvider'
-import { Avatar } from './ui'
+import Icon from './icons'
+import { Avatar, BrandMark, BrandName } from './ui'
 import { ThemeToggle } from './ThemeProvider'
 
-const LINKS = [
-  { href: '/dashboard', label: 'Dashboard', icon: '◧' },
-  { href: '/tasks', label: 'Tasks', icon: '☑' },
-  { href: '/sprints', label: 'Sprints', icon: '⟳' },
-  { href: '/hours', label: 'Hours', icon: '◷' },
-  { href: '/notes', label: 'Notes & Guidelines', icon: '✎' },
-  { href: '/docs', label: 'Developer Docs', icon: '❏' },
-  { href: '/team', label: 'Team', icon: '☺' },
-  // Owners and admins only; the page and the Firestore rules both enforce it.
-  { href: '/infra', label: 'Infrastructure', icon: '⛁', managersOnly: true },
-  { href: '/server', label: 'Server management', icon: '⌘', managersOnly: true },
-  { href: '/profile', label: 'My Profile', icon: '☻' },
-  { href: '/settings', label: 'Settings', icon: '⚙' },
+const GROUPS = [
+  {
+    label: 'Work',
+    links: [
+      { href: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { href: '/tasks', label: 'Tasks', icon: 'tasks' },
+      { href: '/sprints', label: 'Sprints', icon: 'sprints' },
+      { href: '/hours', label: 'Hours', icon: 'clock' },
+    ],
+  },
+  {
+    label: 'Knowledge',
+    links: [
+      { href: '/notes', label: 'Notes & Guidelines', icon: 'notes' },
+      { href: '/docs', label: 'Developer Docs', icon: 'docs' },
+    ],
+  },
+  {
+    label: 'Manage',
+    links: [
+      { href: '/team', label: 'Team', icon: 'team' },
+      // Owners and admins only; the page and the Firestore rules both enforce it.
+      { href: '/infra', label: 'Infrastructure', icon: 'infra', managersOnly: true },
+      { href: '/server', label: 'Server management', icon: 'server', managersOnly: true },
+      { href: '/profile', label: 'My Profile', icon: 'profile' },
+      { href: '/settings', label: 'Settings', icon: 'settings' },
+    ],
+  },
 ]
+
+// /task?id=… is a task opened from the board.
+const isCurrent = (pathname, href) =>
+  pathname.startsWith(href) || (href === '/tasks' && /^\/task(\/|$)/.test(pathname))
 
 export default function Sidebar({ open = false, onNavigate }) {
   const pathname = usePathname()
@@ -30,57 +50,63 @@ export default function Sidebar({ open = false, onNavigate }) {
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <div className="brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="brand-logo" src="/logo.svg" alt="Market Neurons" width={34} height={34} />
+        <BrandMark height={28} />
         <div>
-          <div className="brand-name">Market Neurons</div>
+          <BrandName />
           <div className="brand-sub">Task workspace</div>
         </div>
       </div>
 
       {teams.length > 1 ? (
-        <select className="select" value={teamId || ''} onChange={(e) => setActiveTeamId(e.target.value)}>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
-          ))}
-        </select>
+        <div className="sidebar-team">
+          <select className="select" aria-label="Team" value={teamId || ''} onChange={(e) => setActiveTeamId(e.target.value)}>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </div>
       ) : null}
 
-      <nav className="nav">
-        {LINKS.filter((link) => !link.managersOnly || canManage).map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`nav-link ${pathname.startsWith(link.href) ? 'active' : ''}`}
-            onClick={onNavigate}
-          >
-            <span className="nav-icon">{link.icon}</span>
-            {link.label}
-          </Link>
+      <nav className="nav" aria-label="Main">
+        {GROUPS.map((group) => (
+          <div key={group.label} className="nav-group">
+            <div className="nav-heading">{group.label}</div>
+            {group.links.filter((link) => !link.managersOnly || canManage).map((link) => {
+              const current = isCurrent(pathname, link.href)
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`nav-link ${current ? 'active' : ''}`}
+                  aria-current={current ? 'page' : undefined}
+                  onClick={onNavigate}
+                >
+                  <Icon name={link.icon} />
+                  {link.label}
+                </Link>
+              )
+            })}
+          </div>
         ))}
       </nav>
 
       <div className="sidebar-foot">
-        <Link href="/profile" className="nav-link" style={{ padding: '8px 6px' }} title="Edit your profile" onClick={onNavigate}>
+        <Link href="/profile" className="sidebar-user" title="Edit your profile" onClick={onNavigate}>
           <Avatar
             name={user?.displayName || user?.email}
             seed={user?.uid}
             src={user?.photoURL}
             size="avatar-sm"
           />
-          <div style={{ minWidth: 0 }}>
-            <div className="small" style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text)' }}>
-              {user?.displayName || 'Member'}
-            </div>
-            <div className="faint" style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {user?.email}
-            </div>
+          <div>
+            <div className="sidebar-user-name">{user?.displayName || 'Member'}</div>
+            <div className="sidebar-user-email">{user?.email}</div>
           </div>
         </Link>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn btn-sm" style={{ flex: 1 }} onClick={signOut}>Sign out</button>
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
+        <button type="button" className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out">
+          <Icon name="signOut" size={16} />
+        </button>
       </div>
     </aside>
   )

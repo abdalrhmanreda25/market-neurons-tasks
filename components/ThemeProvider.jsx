@@ -1,9 +1,9 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { THEME_KEY } from '@/lib/constants'
 
 const ThemeContext = createContext(null)
-export const THEME_KEY = 'mn.theme'
 
 /**
  * The document attribute is the single source of truth, so reading and writing
@@ -105,24 +105,27 @@ export function ThemeToggle({ className = '' }) {
 export function useChartTheme() {
   const { theme } = useTheme()
   const [tokens, setTokens] = useState({
-    grid: '#ececed', axisText: '#96969c', axisLine: '#e5e5e6',
-    panel: '#ffffff', border: '#e5e5e6', text: '#0f0f10',
-    accent: '#f4511e', muted: '#6b6b70', track: '#ededee',
+    grid: '#e8f0f7', axisText: '#4f6b87', axisLine: '#e8f0f7',
+    panel: '#ffffff', border: '#dce5ef', text: '#0a1628',
+    accent: '#1a5499', muted: '#2d4a6e', track: '#dce5ef',
+    open: '#d98a14', done: '#0f9b76',
   })
 
   useEffect(() => {
     const s = getComputedStyle(document.documentElement)
     const v = (name, fallback) => s.getPropertyValue(name).trim() || fallback
     setTokens({
-      grid: v('--chart-grid', '#ececed'),
-      axisText: v('--faint', '#96969c'),
-      axisLine: v('--border-soft', '#e5e5e6'),
-      panel: v('--panel-2', '#ffffff'),
-      border: v('--border', '#e5e5e6'),
-      text: v('--text', '#0f0f10'),
-      accent: v('--accent', '#f4511e'),
-      muted: v('--muted', '#6b6b70'),
-      track: v('--chart-track', '#ededee'),
+      grid: v('--chart-grid', '#e8f0f7'),
+      axisText: v('--faint', '#4f6b87'),
+      axisLine: v('--border-soft', '#e8f0f7'),
+      panel: v('--panel', '#ffffff'),
+      border: v('--border', '#dce5ef'),
+      text: v('--text', '#0a1628'),
+      accent: v('--accent-mid', '#1a5499'),
+      muted: v('--muted', '#2d4a6e'),
+      track: v('--chart-track', '#dce5ef'),
+      open: v('--chart-open', '#d98a14'),
+      done: v('--chart-done', '#0f9b76'),
     })
   }, [theme])
 
@@ -133,12 +136,12 @@ export function useChartTheme() {
       tooltip: {
         background: tokens.panel,
         border: `1px solid ${tokens.border}`,
-        borderRadius: 10,
+        borderRadius: 7,
         color: tokens.text,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+        boxShadow: '0 8px 24px rgba(8,48,107,0.14)',
       },
       legend: { fontSize: 12, color: tokens.muted },
-      cursor: { fill: 'rgba(244, 81, 30, 0.08)' },
+      cursor: { fill: 'rgba(59, 125, 216, 0.08)' },
     }),
     [tokens]
   )

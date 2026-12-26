@@ -259,7 +259,7 @@ function SprintDetail({
       <section className="card">
         <div className="between wrap" style={{ gap: 14, alignItems: 'flex-start' }}>
           <div style={{ minWidth: 0 }}>
-            <span className="badge" style={{ background: `${meta.color}1f`, color: meta.color }}>
+            <span className="badge badge-tint" style={{ '--tint': meta.color }}>
               <span className="dot" style={{ background: meta.color }} /> {meta.label}
             </span>
             <h2 style={{ fontSize: 22, marginTop: 10 }}>{sprint.name}</h2>
@@ -351,39 +351,41 @@ function SprintDetail({
           </div>
         </div>
         {sum.items.length ? (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Task</th>
-                <th>Status</th>
-                <th>Assignees</th>
-                <th style={{ textAlign: 'right' }}>Estimate</th>
-                {canManage && !isCompleted ? <th /> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {[...sum.items]
-                .sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done'))
-                .map((task) => (
-                  <tr key={task.id}>
-                    <td style={{ maxWidth: 280 }}>
-                      <Link href={`/task?id=${task.id}`} className="link"
-                        style={{ textDecoration: task.status === 'done' ? 'line-through' : 'none' }}>
-                        {task.title}
-                      </Link>
-                    </td>
-                    <td><StatusBadge status={task.status} /></td>
-                    <td><AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} /></td>
-                    <td className="muted" style={{ textAlign: 'right' }}>{hours(task.estimateHours)}</td>
-                    {canManage && !isCompleted ? (
-                      <td style={{ width: 44 }}>
-                        <button className="btn btn-ghost btn-sm" title="Move back to the backlog" onClick={() => onRemoveTask(task)}>✕</button>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Status</th>
+                  <th>Assignees</th>
+                  <th style={{ textAlign: 'right' }}>Estimate</th>
+                  {canManage && !isCompleted ? <th /> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {[...sum.items]
+                  .sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done'))
+                  .map((task) => (
+                    <tr key={task.id}>
+                      <td style={{ maxWidth: 280 }}>
+                        <Link href={`/task?id=${task.id}`} className="link"
+                          style={{ textDecoration: task.status === 'done' ? 'line-through' : 'none' }}>
+                          {task.title}
+                        </Link>
                       </td>
-                    ) : null}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+                      <td><StatusBadge status={task.status} /></td>
+                      <td><AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} /></td>
+                      <td className="muted" style={{ textAlign: 'right' }}>{hours(task.estimateHours)}</td>
+                      {canManage && !isCompleted ? (
+                        <td style={{ width: 44 }}>
+                          <button className="btn btn-ghost btn-sm" title="Move back to the backlog" onClick={() => onRemoveTask(task)}>✕</button>
+                        </td>
+                      ) : null}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <Empty title="Nothing committed yet" />
         )}
@@ -439,7 +441,7 @@ function SprintList({ title, sprints, tasks, timeLogs, selectedId, onSelect, emp
         <span className="column-count" style={{ marginLeft: 0 }}>{sprints.length}</span>
       </div>
       {sprints.length ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="list-scroll">
           {sprints.map((s) => {
             const sum = sprintSummary(s, tasks, timeLogs)
             const meta = sprintStatusMeta(s.status)

@@ -74,8 +74,8 @@ export default function TeamPage() {
                   contentStyle={chart.tooltip}
                 />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={chart.legend} />
-                <Bar dataKey="open" name="Open tasks" stackId="t" fill="#f5a623" />
-                <Bar dataKey="done" name="Done tasks" stackId="t" fill="#14ae5c" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="open" name="Open tasks" stackId="t" fill={chart.open} />
+                <Bar dataKey="done" name="Done tasks" stackId="t" fill={chart.done} radius={[4, 4, 0, 0]} />
                 <Bar dataKey="hours" name="Hours logged" fill={chart.accent} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

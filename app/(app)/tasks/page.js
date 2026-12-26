@@ -6,11 +6,18 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import TaskForm from '@/components/TaskForm'
+import Icon from '@/components/icons'
 import { AvatarStack, Empty, PriorityBadge, Spinner, StatusBadge } from '@/components/ui'
 import { STATUSES, priorityMeta } from '@/lib/constants'
 import { createTask, updateTask } from '@/lib/db'
 import { formatDate, hours, isOverdue } from '@/lib/analytics'
-import { isAssignedTo, taskAssignees } from '@/lib/tasks'
+import { isAssignedTo, taskAssignees, toDate } from '@/lib/tasks'
+
+// Done only ever grows, so its column starts with the latest few.
+const DONE_STEP = 15
+
+/** When a task was finished; one still being saved has no timestamp yet, so it is the newest. */
+const finishedAt = (task) => (toDate(task.completedAt || task.updatedAt) || new Date()).getTime()
 
 function TasksBoard() {
   const { user } = useAuth()
@@ -27,6 +34,7 @@ function TasksBoard() {
   const [sprint, setSprint] = useState(params.get('sprint') || 'all')
   const [dragId, setDragId] = useState(null)
   const [dragOver, setDragOver] = useState(null)
+  const [doneShown, setDoneShown] = useState(DONE_STEP)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -65,11 +73,13 @@ function TasksBoard() {
           <div className="page-sub">{filtered.length} of {tasks.length} shown</div>
         </div>
         <div className="row">
-          <div className="row" style={{ gap: 4, background: 'var(--panel-2)', padding: 3, borderRadius: 9 }}>
+          <div className="segmented" role="group" aria-label="View">
             {['board', 'list'].map((v) => (
               <button
                 key={v}
-                className={`btn btn-sm ${view === v ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                className={view === v ? 'on' : ''}
+                aria-pressed={view === v}
                 onClick={() => setView(v)}
                 style={{ textTransform: 'capitalize' }}
               >
@@ -81,16 +91,16 @@ function TasksBoard() {
         </div>
       </header>
 
-      <div className="page">
-        <div className="row wrap" style={{ gap: 10 }}>
+      <div className="page page-fill">
+        <div className="filters">
           <input
             className="input"
-            style={{ maxWidth: 280 }}
             placeholder="Search tasks…"
+            aria-label="Search tasks"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <select className="select" style={{ maxWidth: 190 }} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+          <select className="select" aria-label="Assignee" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             <option value="all">Everyone</option>
             <option value="me">Assigned to me</option>
             <option value="none">Unassigned</option>
@@ -98,14 +108,14 @@ function TasksBoard() {
               <option key={m.uid} value={m.uid}>{m.displayName || m.email}</option>
             ))}
           </select>
-          <select className="select" style={{ maxWidth: 160 }} value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <select className="select" aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
             <option value="all">All priorities</option>
             <option value="urgent">Urgent</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
             <option value="low">Low</option>
           </select>
-          <select className="select" style={{ maxWidth: 220 }} value={sprint} onChange={(e) => setSprint(e.target.value)}>
+          <select className="select" aria-label="Sprint" value={sprint} onChange={(e) => setSprint(e.target.value)}>
             <option value="all">All sprints</option>
             {activeSprint ? <option value="active">Active: {activeSprint.name}</option> : null}
             <option value="backlog">Backlog</option>
@@ -132,113 +142,128 @@ function TasksBoard() {
           <div className="board">
             {STATUSES.map((col) => {
               const items = filtered.filter((t) => t.status === col.id)
+              const isDone = col.id === 'done'
+              const shown = isDone
+                ? [...items].sort((a, b) => finishedAt(b) - finishedAt(a)).slice(0, doneShown)
+                : items
+              const hidden = items.length - shown.length
               return (
                 <div
                   key={col.id}
                   className={`column ${dragOver === col.id ? 'drag-over' : ''}`}
                   onDragOver={(e) => { e.preventDefault(); setDragOver(col.id) }}
-                  onDragLeave={() => setDragOver((c) => (c === col.id ? null : c))}
+                  onDragLeave={(e) => {
+                    // Moving over a card inside the column is not leaving it.
+                    if (!e.currentTarget.contains(e.relatedTarget)) setDragOver((c) => (c === col.id ? null : c))
+                  }}
                   onDrop={() => onDrop(col.id)}
                 >
                   <div className="column-head">
                     <span className="dot" style={{ background: col.color }} />
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{col.label}</span>
+                    <span>{col.label}</span>
                     <span className="column-count">{items.length}</span>
                   </div>
 
-                  {items.map((task) => (
-                    <div
-                      key={task.id}
-                      className="task-card"
-                      draggable
-                      onDragStart={() => setDragId(task.id)}
-                      onDragEnd={() => { setDragId(null); setDragOver(null) }}
-                      onClick={() => router.push(`/task?id=${task.id}`)}
-                    >
-                      <div className="row" style={{ alignItems: 'flex-start' }}>
-                        <div className="task-card-title" style={{ flex: 1 }}>{task.title}</div>
-                        <span
-                          className="dot"
-                          style={{ background: priorityMeta(task.priority).color, marginTop: 5 }}
-                          title={priorityMeta(task.priority).label}
-                        />
-                      </div>
-
-                      {sprint === 'all' && task.sprintId && sprintName(task.sprintId) ? (
-                        <span className="sprint-tag">⟳ {sprintName(task.sprintId)}</span>
-                      ) : null}
-
-                      {task.estimateHours ? (
-                        <div className="progress">
+                  <div className="column-body">
+                    {shown.map((task) => (
+                      <div
+                        key={task.id}
+                        className="task-card"
+                        draggable
+                        onDragStart={() => setDragId(task.id)}
+                        onDragEnd={() => { setDragId(null); setDragOver(null) }}
+                        onClick={() => router.push(`/task?id=${task.id}`)}
+                      >
+                        <div className="row" style={{ alignItems: 'flex-start' }}>
+                          <div className="task-card-title" style={{ flex: 1 }}>{task.title}</div>
                           <span
-                            style={{
-                              width: `${Math.min(100, ((task.loggedHours || 0) / task.estimateHours) * 100)}%`,
-                              background: (task.loggedHours || 0) > task.estimateHours ? 'var(--red)' : 'var(--accent)',
-                            }}
+                            className="dot"
+                            style={{ background: priorityMeta(task.priority).color, marginTop: 5 }}
+                            title={priorityMeta(task.priority).label}
                           />
                         </div>
-                      ) : null}
 
-                      <div className="task-meta">
-                        <AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} />
-                        <span className="spacer" />
-                        {task.commentCount ? <span>💬 {task.commentCount}</span> : null}
-                        {task.estimateHours || task.loggedHours ? (
-                          <span>{hours(task.loggedHours)} / {hours(task.estimateHours)}</span>
+                        {sprint === 'all' && task.sprintId && sprintName(task.sprintId) ? (
+                          <span className="sprint-tag">{sprintName(task.sprintId)}</span>
                         ) : null}
-                        {task.dueDate ? (
-                          <span style={{ color: isOverdue(task) ? 'var(--red)' : undefined }}>
-                            {formatDate(task.dueDate)}
-                          </span>
+
+                        {task.estimateHours ? (
+                          <div className="progress">
+                            <span
+                              style={{
+                                width: `${Math.min(100, ((task.loggedHours || 0) / task.estimateHours) * 100)}%`,
+                                background: (task.loggedHours || 0) > task.estimateHours ? 'var(--red)' : 'var(--accent)',
+                              }}
+                            />
+                          </div>
                         ) : null}
+
+                        <div className="task-meta">
+                          <AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} />
+                          <span className="spacer" />
+                          {task.commentCount ? <span title="Comments"><Icon name="comment" size={12} /> {task.commentCount}</span> : null}
+                          {task.estimateHours || task.loggedHours ? (
+                            <span>{hours(task.loggedHours)} / {hours(task.estimateHours)}</span>
+                          ) : null}
+                          {task.dueDate ? (
+                            <span style={{ color: isOverdue(task) ? 'var(--red)' : undefined }}>
+                              {formatDate(task.dueDate)}
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
 
-                  {!items.length ? (
-                    <div className="faint small" style={{ textAlign: 'center', padding: '18px 0' }}>
-                      Drop tasks here
-                    </div>
-                  ) : null}
+                    {hidden > 0 ? (
+                      <button type="button" className="btn btn-sm" style={{ flexShrink: 0 }}
+                        onClick={() => setDoneShown((n) => n + DONE_STEP)}>
+                        Show {Math.min(hidden, DONE_STEP)} more of {hidden}
+                      </button>
+                    ) : null}
+
+                    {!items.length ? <div className="column-empty">Drop tasks here</div> : null}
+                  </div>
                 </div>
               )
             })}
           </div>
         ) : (
-          <div className="card" style={{ padding: '18px 6px' }}>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Task</th>
-                  <th>Status</th>
-                  <th>Priority</th>
-                  <th>Assignees</th>
-                  <th>Sprint</th>
-                  <th>Due</th>
-                  <th>Hours</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((task) => (
-                  <tr key={task.id}>
-                    <td>
-                      <Link href={`/task?id=${task.id}`} className="link">{task.title}</Link>
-                      {task.commentCount ? <span className="faint small"> · 💬 {task.commentCount}</span> : null}
-                    </td>
-                    <td><StatusBadge status={task.status} /></td>
-                    <td><PriorityBadge priority={task.priority} /></td>
-                    <td>
-                      <AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} showNames />
-                    </td>
-                    <td className="muted small">{task.sprintId ? sprintName(task.sprintId) || '—' : 'Backlog'}</td>
-                    <td style={{ color: isOverdue(task) ? 'var(--red)' : 'var(--muted)' }}>
-                      {formatDate(task.dueDate)}
-                    </td>
-                    <td className="muted">{hours(task.loggedHours)} / {hours(task.estimateHours)}</td>
+          <div className="card list-card" style={{ padding: '14px 6px' }}>
+            <div className="table-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assignees</th>
+                    <th>Sprint</th>
+                    <th>Due</th>
+                    <th>Hours</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {filtered.map((task) => (
+                    <tr key={task.id}>
+                      <td>
+                        <Link href={`/task?id=${task.id}`} className="link">{task.title}</Link>
+                        {task.commentCount ? <span className="faint small"> · {task.commentCount} comment{task.commentCount === 1 ? '' : 's'}</span> : null}
+                      </td>
+                      <td><StatusBadge status={task.status} /></td>
+                      <td><PriorityBadge priority={task.priority} /></td>
+                      <td>
+                        <AvatarStack uids={taskAssignees(task)} nameOf={memberName} photoOf={memberPhoto} showNames />
+                      </td>
+                      <td className="muted small">{task.sprintId ? sprintName(task.sprintId) || '—' : 'Backlog'}</td>
+                      <td style={{ color: isOverdue(task) ? 'var(--red)' : 'var(--muted)' }}>
+                        {formatDate(task.dueDate)}
+                      </td>
+                      <td className="muted">{hours(task.loggedHours)} / {hours(task.estimateHours)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!filtered.length ? <Empty title="No tasks match those filters" /> : null}
           </div>
         )}

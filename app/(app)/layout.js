@@ -6,7 +6,8 @@ import { useAuth } from '@/components/AuthProvider'
 import WorkspaceProvider, { useWorkspace } from '@/components/WorkspaceProvider'
 import Sidebar from '@/components/Sidebar'
 import Onboarding from '@/components/Onboarding'
-import { Spinner } from '@/components/ui'
+import Icon from '@/components/icons'
+import { BrandMark, BrandName, Spinner } from '@/components/ui'
 import { ThemeToggle } from '@/components/ThemeProvider'
 
 function Shell({ children }) {
@@ -51,14 +52,10 @@ function Shell({ children }) {
             aria-expanded={navOpen}
             onClick={() => setNavOpen((v) => !v)}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round">
-              <path d="M3 6h18M3 12h18M3 18h18" />
-            </svg>
+            <Icon name="menu" size={20} />
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-logo" src="/logo.svg" alt="Market Neurons" width={26} height={26} />
-          <span className="mobile-bar-title">Market Neurons</span>
+          <BrandMark height={22} />
+          <BrandName />
           <span className="spacer" />
           <ThemeToggle />
         </div>

@@ -7,9 +7,9 @@ import { getRoster, inviteRoster, saveRoster, subscribeRoster } from '@/lib/db'
 import { friendlyError } from '@/lib/errors'
 
 const STATE_STYLE = {
-  joined: { label: 'On the team', color: '#14ae5c' },
-  invited: { label: 'Invited', color: '#f5a623' },
-  missing: { label: 'Not invited', color: '#9a9aa2' },
+  joined: { label: 'On the team', color: '#0f9b76' },
+  invited: { label: 'Invited', color: '#d98a14' },
+  missing: { label: 'Not invited', color: '#7488a0' },
 }
 
 export default function RosterCard({ team, invites, canManage, invitedBy }) {
@@ -131,7 +131,7 @@ export default function RosterCard({ team, invites, canManage, invitedBy }) {
                     )}
                   </td>
                   <td style={{ width: 130 }}>
-                    <span className="badge" style={{ background: `${style.color}1f`, color: style.color }}>
+                    <span className="badge badge-tint" style={{ '--tint': style.color }}>
                       <span className="dot" style={{ background: style.color }} />
                       {style.label}
                     </span>

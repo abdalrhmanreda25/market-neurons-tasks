@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useAuth } from './AuthProvider'
 import { ThemeToggle } from './ThemeProvider'
+import { BrandMark } from './ui'
 import { createTeam, getRoster, joinTeamByCode } from '@/lib/db'
 import { friendlyError } from '@/lib/errors'
 
@@ -35,8 +36,7 @@ export default function Onboarding() {
       <form className="auth-card" onSubmit={submit}>
         <div style={{ textAlign: 'center' }}>
           <div className="row" style={{ justifyContent: 'center', marginBottom: 12 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="brand-logo" src="/logo.svg" alt="Market Neurons" width={48} height={48} />
+            <BrandMark height={42} />
           </div>
           <h1 className="auth-title">Set up your workspace</h1>
           <p className="auth-sub">Create your team or join your workspace.</p>

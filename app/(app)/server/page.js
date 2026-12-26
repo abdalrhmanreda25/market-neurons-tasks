@@ -56,6 +56,12 @@ function Report({ report }) {
               <ul className="docs-list">
                 {step.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
+              {step.cmd && (
+                <div className="infra-cmd" dir="ltr">
+                  <pre>{step.cmd}</pre>
+                  <CopyButton text={step.cmd} />
+                </div>
+              )}
             </li>
           ))}
         </ol>

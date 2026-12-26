@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import { ThemeToggle } from '@/components/ThemeProvider'
-import { Spinner } from '@/components/ui'
+import { BrandMark, Spinner } from '@/components/ui'
 import { friendlyError } from '@/lib/errors'
 
 export default function LoginPage() {
@@ -42,8 +42,7 @@ export default function LoginPage() {
       <div className="auth-card" style={{ textAlign: 'center' }}>
         {/* Brand Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-logo" src="/logo.svg" alt="Market Neurons" width={60} height={60} />
+          <BrandMark height={48} />
           <div>
             <h1 className="auth-title" style={{ fontSize: 22, letterSpacing: '-0.02em' }}>Market Neurons</h1>
             <p className="auth-sub" style={{ fontSize: 13, marginTop: 4 }}>
@@ -59,7 +58,7 @@ export default function LoginPage() {
         <button
           type="button"
           className="btn btn-primary btn-block"
-          style={{ padding: '11px 16px', fontSize: 14, fontWeight: 600, gap: 10 }}
+          style={{ height: 44, fontSize: 14, gap: 10 }}
           disabled={busy}
           onClick={() => run(signInWithGoogle)}
         >

@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <div className="grid grid-4">
           <StatCard label="Total tasks" value={stats.total} hint={`${stats.active} in flight`} />
           <StatCard label="Completed" value={`${stats.completion}%`} hint={`${stats.done} of ${stats.total} done`} accent="var(--green)" />
-          <StatCard label="Hours logged" value={hours(stats.totalHours)} hint={`${hours(stats.weekHours)} this week`} accent="var(--accent)" />
+          <StatCard label="Hours logged" value={hours(stats.totalHours)} hint={`${hours(stats.weekHours)} this week`} accent="var(--accent-text)" />
           <StatCard
             label="Overdue"
             value={stats.overdue}
@@ -190,8 +190,8 @@ export default function DashboardPage() {
                     contentStyle={chart.tooltip}
                   />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={chart.legend} />
-                  <Bar dataKey="open" name="Open" stackId="a" fill="#f5a623" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="done" name="Done" stackId="a" fill="#14ae5c" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="open" name="Open" stackId="a" fill={chart.open} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="done" name="Done" stackId="a" fill={chart.done} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -275,11 +275,11 @@ function ActiveSprintCard({ sprint, tasks, timeLogs }) {
       <div className="between wrap" style={{ gap: 14 }}>
         <div style={{ minWidth: 0 }}>
           <div className="row" style={{ gap: 8 }}>
-            <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+            <span className="badge badge-accent">
               <span className="dot" style={{ background: 'var(--accent)' }} /> Active sprint
             </span>
             {behind ? (
-              <span className="badge" style={{ background: 'rgba(229,50,45,0.1)', color: 'var(--red)' }}>Behind schedule</span>
+              <span className="badge badge-danger">Behind schedule</span>
             ) : null}
           </div>
           <h2 style={{ fontSize: 20, marginTop: 10 }}>{sprint.name}</h2>
