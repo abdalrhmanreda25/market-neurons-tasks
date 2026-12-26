@@ -1,12 +1,13 @@
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { DM_Mono, DM_Sans } from 'next/font/google'
 import './globals.css'
 import AuthProvider from '@/components/AuthProvider'
-import ThemeProvider, { THEME_KEY } from '@/components/ThemeProvider'
+import ThemeProvider from '@/components/ThemeProvider'
+import { THEME_KEY } from '@/lib/constants'
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
+// The main site's fonts (its src/app/fonts.ts).
+const dmSans = DM_Sans({ subsets: ['latin'], axes: ['opsz'], display: 'swap' })
+const dmMono = DM_Mono({
+  subsets: ['latin'], weight: ['400', '500'], display: 'swap', preload: false, variable: '--nf-mono',
 })
 
 export const metadata = {
@@ -29,7 +30,7 @@ const themeScript = `
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" className={jakarta.className} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${dmSans.className} ${dmMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -19,6 +19,7 @@ import { useAuth } from '@/components/AuthProvider'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import { useChartTheme } from '@/components/ThemeProvider'
 import LogHoursModal from '@/components/LogHoursModal'
+import Icon from '@/components/icons'
 import { Avatar, Empty, Spinner, StatCard } from '@/components/ui'
 import { CHART_COLORS } from '@/lib/constants'
 import { deleteTimeLog, logHours } from '@/lib/db'
@@ -67,7 +68,7 @@ export default function HoursPage() {
           <h1 className="page-title">Hours</h1>
           <div className="page-sub">Time logged by the team</div>
         </div>
-        <button className="btn btn-primary" onClick={() => setLogging(true)}>◷ Log hours</button>
+        <button className="btn btn-primary" onClick={() => setLogging(true)}><Icon name="clock" size={15} /> Log hours</button>
       </header>
 
       <div className="page">
@@ -83,7 +84,7 @@ export default function HoursPage() {
         </div>
 
         <div className="grid grid-4">
-          <StatCard label="Hours in range" value={hours(totalScoped)} hint={`${scoped.length} entries`} accent="var(--accent)" />
+          <StatCard label="Hours in range" value={hours(totalScoped)} hint={`${scoped.length} entries`} accent="var(--accent-text)" />
           <StatCard label="Average per day" value={hours(avgPerDay)} />
           <StatCard label="My total hours" value={hours(myHours)} hint="All time" />
           <StatCard label="Estimated remaining" value={hours(Math.max(0, stats.estimated - stats.totalHours))} hint={`${hours(stats.estimated)} estimated`} />
@@ -153,48 +154,50 @@ export default function HoursPage() {
             </div>
           </div>
           {scoped.length ? (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Member</th>
-                  <th>Task</th>
-                  <th>Note</th>
-                  <th style={{ textAlign: 'right' }}>Hours</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {scoped.map((log) => (
-                  <tr key={log.id}>
-                    <td className="muted">{formatDate(log.date)}</td>
-                    <td>
-                      <div className="row">
-                        <Avatar name={log.userName} seed={log.userId} src={memberPhoto(log.userId)} size="avatar-sm" />
-                        <span className="small">{log.userName}</span>
-                      </div>
-                    </td>
-                    <td>
-                      {log.taskId ? (
-                        <Link href={`/task?id=${log.taskId}`} className="link">{log.taskTitle}</Link>
-                      ) : <span className="faint">General work</span>}
-                    </td>
-                    <td className="muted small">{log.note || '—'}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 600 }}>{hours(log.hours)}</td>
-                    <td style={{ width: 40 }}>
-                      {log.userId === user.uid ? (
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => window.confirm('Delete this time entry?') && deleteTimeLog(teamId, log)}
-                        >
-                          ✕
-                        </button>
-                      ) : null}
-                    </td>
+            <div className="table-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Member</th>
+                    <th>Task</th>
+                    <th>Note</th>
+                    <th style={{ textAlign: 'right' }}>Hours</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {scoped.map((log) => (
+                    <tr key={log.id}>
+                      <td className="muted">{formatDate(log.date)}</td>
+                      <td>
+                        <div className="row">
+                          <Avatar name={log.userName} seed={log.userId} src={memberPhoto(log.userId)} size="avatar-sm" />
+                          <span className="small">{log.userName}</span>
+                        </div>
+                      </td>
+                      <td>
+                        {log.taskId ? (
+                          <Link href={`/task?id=${log.taskId}`} className="link">{log.taskTitle}</Link>
+                        ) : <span className="faint">General work</span>}
+                      </td>
+                      <td className="muted small">{log.note || '—'}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 600 }}>{hours(log.hours)}</td>
+                      <td style={{ width: 40 }}>
+                        {log.userId === user.uid ? (
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => window.confirm('Delete this time entry?') && deleteTimeLog(teamId, log)}
+                          >
+                            ✕
+                          </button>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <Empty title="No time entries" hint="Log hours against a task to build the charts." />
           )}

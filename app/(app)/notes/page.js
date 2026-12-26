@@ -169,8 +169,8 @@ function NoteCard({ note, uid, onEdit, onPin, onAck, onDelete }) {
     <section className="card" style={note.pinned ? { borderColor: 'var(--accent-ring)' } : undefined}>
       <div className="between" style={{ alignItems: 'flex-start', marginBottom: 10 }}>
         <div className="row wrap" style={{ gap: 6 }}>
-          {note.pinned ? <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>📌 Pinned</span> : null}
-          <span className="badge" style={{ background: `${cat.color}1f`, color: cat.color }}>
+          {note.pinned ? <span className="badge badge-accent">Pinned</span> : null}
+          <span className="badge badge-tint" style={{ '--tint': cat.color }}>
             <span className="dot" style={{ background: cat.color }} />
             {cat.label}
           </span>

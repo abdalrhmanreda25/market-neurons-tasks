@@ -47,7 +47,7 @@ jobs:
       - name: Check the export is complete
         run: |
           set -e
-          required="index.html 404.html .htaccess logo.svg \
+          required="index.html 404.html .htaccess logo.png \
             login/index.html dashboard/index.html tasks/index.html task/index.html \
             team/index.html hours/index.html profile/index.html settings/index.html \
             server/index.html"

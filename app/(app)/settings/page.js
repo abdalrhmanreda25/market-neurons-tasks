@@ -53,46 +53,13 @@ export default function SettingsPage() {
             <div className="card-title">Appearance</div>
             <div className="card-sub">Choose your preferred workspace theme</div>
           </div>
-          <div className="grid grid-2" style={{ gap: 12 }}>
-            <div
-              className="card"
-              style={{
-                cursor: 'pointer',
-                borderColor: theme === 'black' ? 'var(--accent)' : 'var(--border)',
-                background: '#000000',
-                color: '#ffffff',
-                borderWidth: theme === 'black' ? 2 : 1,
-              }}
-              onClick={() => setTheme('black')}
-            >
-              <div className="between">
-                <div style={{ fontWeight: 650 }}>🌙 Pure Black (Default)</div>
-                {theme === 'black' ? <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>Active</span> : null}
-              </div>
-              <div style={{ fontSize: 12, color: '#8b95a6', marginTop: 6 }}>
-                Deep OLED black aesthetic for maximum focus and low-light comfort.
-              </div>
-            </div>
-
-            <div
-              className="card"
-              style={{
-                cursor: 'pointer',
-                borderColor: theme === 'light' ? 'var(--accent)' : 'var(--border)',
-                background: '#ffffff',
-                color: '#0f172a',
-                borderWidth: theme === 'light' ? 2 : 1,
-              }}
-              onClick={() => setTheme('light')}
-            >
-              <div className="between">
-                <div style={{ fontWeight: 650 }}>☀️ Light Mode</div>
-                {theme === 'light' ? <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>Active</span> : null}
-              </div>
-              <div style={{ fontSize: 12, color: '#64748b', marginTop: 6 }}>
-                Clean, crisp high-contrast light theme for bright environments.
-              </div>
-            </div>
+          <div className="grid grid-2" style={{ gap: 12 }} role="radiogroup" aria-label="Theme">
+            {[['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={theme === id} className="theme-option"
+                onClick={() => setTheme(id)}>
+                {label}
+              </button>
+            ))}
           </div>
         </section>
 
@@ -176,7 +143,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="row">
                   {t.id === teamId ? (
-                    <span className="badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>Active</span>
+                    <span className="badge badge-accent">Active</span>
                   ) : (
                     <button className="btn btn-sm" onClick={() => setActiveTeamId(t.id)}>Switch</button>
                   )}

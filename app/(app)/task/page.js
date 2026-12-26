@@ -7,6 +7,7 @@ import { useAuth } from '@/components/AuthProvider'
 import { useWorkspace } from '@/components/WorkspaceProvider'
 import TaskForm from '@/components/TaskForm'
 import LogHoursModal from '@/components/LogHoursModal'
+import Icon from '@/components/icons'
 import { Avatar, AvatarStack, Empty, PriorityBadge, Spinner, StatusBadge } from '@/components/ui'
 import { STATUSES } from '@/lib/constants'
 import {
@@ -106,7 +107,7 @@ function TaskDetail() {
           </div>
         </div>
         <div className="row">
-          <button className="btn" onClick={() => setLogging(true)}>◷ Log hours</button>
+          <button className="btn" onClick={() => setLogging(true)}><Icon name="clock" size={15} /> Log hours</button>
           {canEdit ? <button className="btn" onClick={() => setEditing(true)}>Edit</button> : null}
           {canEdit ? <button className="btn btn-danger" onClick={remove}>Delete</button> : null}
         </div>
